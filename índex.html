@@ -1,0 +1,462 @@
+```html
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#ff1e1e">
+<title>FF Sensi • iPhone 11</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+min-height:100vh;
+font-family:Arial,sans-serif;
+background:radial-gradient(circle at top,#3a0505,#100000 40%,#050505 80%);
+color:white
+}
+
+.container{
+width:100%;
+max-width:520px;
+margin:auto;
+padding:20px
+}
+
+header{
+text-align:center;
+padding:25px 10px
+}
+
+.logo{
+width:80px;
+height:80px;
+margin:auto;
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:38px;
+background:linear-gradient(145deg,#ff3838,#8b0000);
+box-shadow:0 0 35px #ff000080
+}
+
+h1{
+margin-top:15px;
+font-size:30px
+}
+
+.subtitle{
+color:#aaa;
+margin-top:7px
+}
+
+.card{
+background:#111116ee;
+border:1px solid #2b2b35;
+border-radius:20px;
+padding:20px;
+margin-bottom:16px;
+box-shadow:0 10px 30px #0008
+}
+
+.card h2{
+font-size:18px;
+margin-bottom:16px
+}
+
+.presets{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px
+}
+
+button{
+border:0;
+border-radius:12px;
+padding:13px 8px;
+color:white;
+background:#24242d;
+font-weight:bold;
+cursor:pointer;
+transition:.2s
+}
+
+button:hover{
+transform:translateY(-2px)
+}
+
+button.active,
+.main-button{
+background:linear-gradient(135deg,#ff3333,#a40000);
+box-shadow:0 5px 20px #ff000055
+}
+
+.control{
+margin-bottom:20px
+}
+
+.control:last-child{
+margin-bottom:0
+}
+
+.control-top{
+display:flex;
+justify-content:space-between;
+margin-bottom:9px
+}
+
+.value{
+color:#ff3b30;
+font-weight:bold
+}
+
+input[type=range]{
+width:100%;
+height:6px;
+appearance:none;
+border-radius:10px;
+background:#33333d;
+outline:none
+}
+
+input[type=range]::-webkit-slider-thumb{
+appearance:none;
+width:22px;
+height:22px;
+border-radius:50%;
+background:#ff3030;
+box-shadow:0 0 12px #ff000099
+}
+
+.buttons{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px
+}
+
+.copy{
+width:100%;
+margin-top:10px
+}
+
+.result{
+background:#09090d;
+border:1px solid #292932;
+border-radius:14px;
+padding:15px;
+line-height:1.8;
+color:#ddd;
+font-size:14px
+}
+
+.result b{
+color:#ff3b30
+}
+
+.status{
+text-align:center;
+color:#55ff88;
+font-size:13px;
+margin-top:12px;
+min-height:18px
+}
+
+footer{
+text-align:center;
+color:#666;
+font-size:12px;
+padding:10px 0 25px
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<div class="logo">🎯</div>
+<h1>FF SENSI</h1>
+<div class="subtitle">Configurador • iPhone 11</div>
+</header>
+
+<div class="card">
+
+<h2>🔥 Escolha seu preset</h2>
+
+<div class="presets">
+
+<button onclick="preset('equilibrado')" id="btn-equilibrado">
+Equilibrado
+</button>
+
+<button onclick="preset('hs')" id="btn-hs">
+Full HS
+</button>
+
+<button onclick="preset('controle')" id="btn-controle">
+Controle
+</button>
+
+</div>
+</div>
+
+<div class="card">
+
+<h2>🎯 Sensibilidade</h2>
+
+<div id="controls"></div>
+
+</div>
+
+<div class="card">
+
+<h2>📋 Sua configuração</h2>
+
+<div class="result" id="resultado"></div>
+
+<button class="main-button copy" onclick="copiar()">
+📋 COPIAR CONFIGURAÇÃO
+</button>
+
+<div class="status" id="status"></div>
+
+</div>
+
+<div class="card">
+
+<h2>💾 Salvar</h2>
+
+<div class="buttons">
+
+<button class="main-button" onclick="salvar()">
+💾 Salvar
+</button>
+
+<button onclick="restaurar()">
+🔄 Restaurar
+</button>
+
+</div>
+</div>
+
+<div class="card">
+
+<h2>ℹ️ Informações</h2>
+
+<p style="color:#aaa;line-height:1.6;font-size:14px;">
+Este site funciona apenas como configurador.
+Ele não modifica arquivos do jogo, não injeta
+códigos e não fornece cheats.
+</p>
+
+</div>
+
+<footer>
+FF Sensi • iPhone 11<br>
+Configurador independente
+</footer>
+
+</div>
+
+<script>
+
+const presets={
+
+equilibrado:{
+geral:190,
+ponto:185,
+mira2:175,
+mira4:165,
+awm:100,
+olhadinha:180,
+disparo:50
+},
+
+hs:{
+geral:198,
+ponto:192,
+mira2:182,
+mira4:172,
+awm:105,
+olhadinha:188,
+disparo:50
+},
+
+controle:{
+geral:180,
+ponto:175,
+mira2:165,
+mira4:155,
+awm:95,
+olhadinha:170,
+disparo:48
+}
+
+};
+
+const nomes={
+geral:"Geral",
+ponto:"Ponto Vermelho",
+mira2:"Mira 2x",
+mira4:"Mira 4x",
+awm:"AWM",
+olhadinha:"Olhadinha",
+disparo:"Botão de disparo"
+};
+
+let valores=
+JSON.parse(localStorage.getItem("ffSensiConfig"))||
+{...presets.equilibrado};
+
+function render(){
+
+const area=document.getElementById("controls");
+
+area.innerHTML="";
+
+Object.keys(valores).forEach(chave=>{
+
+const max=chave==="disparo"?100:200;
+
+area.innerHTML+=`
+
+<div class="control">
+
+<div class="control-top">
+
+<span>${nomes[chave]}</span>
+
+<span class="value" id="value-${chave}">
+${valores[chave]}
+</span>
+
+</div>
+
+<input
+type="range"
+min="0"
+max="${max}"
+value="${valores[chave]}"
+oninput="alterar('${chave}',this.value)"
+>
+
+</div>
+
+`;
+
+});
+
+atualizarResultado();
+
+}
+
+function alterar(chave,valor){
+
+valores[chave]=Number(valor);
+
+document.getElementById(
+"value-"+chave
+).textContent=valor;
+
+atualizarResultado();
+
+}
+
+function atualizarResultado(){
+
+document.getElementById("resultado").innerHTML=`
+
+🎯 Geral: <b>${valores.geral}</b><br>
+🔴 Ponto Vermelho: <b>${valores.ponto}</b><br>
+🔭 Mira 2x: <b>${valores.mira2}</b><br>
+🔭 Mira 4x: <b>${valores.mira4}</b><br>
+🎯 AWM: <b>${valores.awm}</b><br>
+👀 Olhadinha: <b>${valores.olhadinha}</b><br>
+🔘 Botão de disparo: <b>${valores.disparo}%</b>
+
+`;
+
+}
+
+function preset(tipo){
+
+valores={...presets[tipo]};
+
+render();
+
+document.querySelectorAll(".presets button")
+.forEach(btn=>btn.classList.remove("active"));
+
+document
+.getElementById("btn-"+tipo)
+.classList.add("active");
+
+}
+
+function salvar(){
+
+localStorage.setItem(
+"ffSensiConfig",
+JSON.stringify(valores)
+);
+
+mostrarStatus("✅ Configuração salva!");
+
+}
+
+function restaurar(){
+
+valores={...presets.equilibrado};
+
+render();
+
+mostrarStatus("🔄 Configuração restaurada!");
+
+}
+
+function copiar(){
+
+const texto=
+
+`🎯 FF SENSI • iPhone 11
+
+Geral: ${valores.geral}
+Ponto Vermelho: ${valores.ponto}
+Mira 2x: ${valores.mira2}
+Mira 4x: ${valores.mira4}
+AWM: ${valores.awm}
+Olhadinha: ${valores.olhadinha}
+Botão de disparo: ${valores.disparo}%`;
+
+navigator.clipboard.writeText(texto)
+.then(()=>{
+mostrarStatus("📋 Configuração copiada!");
+})
+.catch(()=>{
+mostrarStatus("Não foi possível copiar automaticamente.");
+});
+
+}
+
+function mostrarStatus(texto){
+
+const status=document.getElementById("status");
+
+status.textContent=texto;
+
+setTimeout(()=>{
+status.textContent="";
+},2500);
+
+}
+
+preset("equilibrado");
+
+</script>
+
+</body>
+</html>
+```
